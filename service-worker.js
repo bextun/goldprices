@@ -1,14 +1,31 @@
+const CACHE_NAME = "goldprices-cache-v2";
+const ASSETS = [
+    "./",
+    "./index.html",
+    "./icon-512.png",
+    "./manifest.json"
+];
+
 self.addEventListener("install", (e) => {
     e.waitUntil(
-        caches.open("fgold-cache").then((cache) => {
-            return cache.addAll([
-                "/fgoldprices.github.io/",
-                "/fgoldprices.github.io/index.html",
-                "/fgoldprices.github.io/icon-512.png",
-                "/fgoldprices.github.io/manifest.json"
-            ]);
+        caches.open(CACHE_NAME).then((cache) => {
+            return cache.addAll(ASSETS);
         })
     );
+    self.skipWaiting();
+});
+
+self.addEventListener("activate", (e) => {
+    e.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys
+                    .filter((key) => key !== CACHE_NAME)
+                    .map((key) => caches.delete(key))
+            )
+        )
+    );
+    self.clients.claim();
 });
 
 self.addEventListener("fetch", (e) => {
